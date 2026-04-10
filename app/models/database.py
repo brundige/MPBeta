@@ -110,6 +110,7 @@ class Route(Base):
     popularity = Column(Integer, default=0)
     area_id = Column(String, ForeignKey("areas.mp_id"), nullable=True, index=True)
     rating = Column(Float, default=0.0)
+    description = Column(Text, nullable=True)
     additional_info = Column(Text, default="")
     height_value = Column(Float, nullable=True)
     height_unit = Column(String, nullable=True)  # "ft" or "m"
