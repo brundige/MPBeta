@@ -220,7 +220,8 @@ For full functionality, routes need:
 - ✅ **GPS coordinates** (latitude, longitude) - For sun/weather analysis
 - ✅ **Star rating** (0-4) - For quality ranking
 - ✅ **Grade** (YDS format: 5.9, 5.10a, etc.)
-- ✅ **additional_info** - For characteristic extraction
+- ✅ **additional_info** - For characteristic extraction (parsed from the "Type:" row: route style keywords, height)
+- ✅ **description** (`Text`, nullable) - Full route description scraped from the Froala editor div (`div.fr-view`) on Mountain Project route pages; used alongside `additional_info` for characteristic detection
 
 ---
 
@@ -262,6 +263,58 @@ user_preferences = {
     'style_preference': ['technical', 'endurance'],  # Preferred styles (order matters)
     'min_quality': 2,               # Minimum star rating
 }
+```
+
+---
+
+## 🗄️ Database Migrations (Alembic)
+
+Schema changes are managed with [Alembic](https://alembic.sqlalchemy.org/). The setup uses an **async SQLAlchemy** engine — standard Alembic docs apply, but the `env.py` wraps migrations in `asyncio.run()`.
+
+### Initial setup / applying migrations
+
+```bash
+# Apply all pending migrations to bring the DB up to date
+alembic upgrade head
+```
+
+Run this after pulling changes that include new migration files in `alembic/versions/`.
+
+### Configuration
+
+| File | Purpose |
+|------|---------|
+| `alembic.ini` | DB URL (`sqlalchemy.url`), script location, logging |
+| `alembic/env.py` | Async migration runner; imports `Base.metadata` from `app.models.database` for autogenerate |
+| `alembic/versions/` | Individual migration scripts |
+
+The default DB URL in `alembic.ini` is:
+```
+sqlalchemy.url = sqlite+aiosqlite:///./mountainproject.db
+```
+
+Change this line if you are targeting a different database.
+
+### Creating a new migration
+
+After modifying a model in `app/models/database.py`:
+
+```bash
+# Auto-generate a migration from model changes
+alembic revision --autogenerate -m "short_description_of_change"
+
+# Review the generated file in alembic/versions/, then apply it
+alembic upgrade head
+```
+
+### Rolling back
+
+```bash
+# Downgrade one step
+alembic downgrade -1
+
+# Downgrade to a specific revision
+alembic downgrade <revision_id>
 ```
 
 ---

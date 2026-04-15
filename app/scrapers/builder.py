@@ -90,6 +90,7 @@ async def _save_route(session: AsyncSession, data: dict) -> Route | None:
     route.popularity = data["popularity"]
     route.area_id = data.get("area_id")
     route.rating = data["rating"]
+    route.description = data.get("description")
     route.additional_info = data["additional_info"]
     route.height_value = data.get("height_value")
     route.height_unit = data.get("height_unit")

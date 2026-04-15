@@ -213,6 +213,7 @@ def parse_route_page(html: str, url: str) -> dict:
         "rating": 0.0,
         "grades": [],  # list of (system, value)
         "types": [],   # list of RouteType
+        "description": None,
         "additional_info": "",
         "height_value": None,
         "height_unit": None,
@@ -327,6 +328,14 @@ def parse_route_page(html: str, url: str) -> dict:
             num_match = re.search(r"([\d,]+)\s*total", text, re.IGNORECASE)
             if num_match:
                 result["popularity"] = int(num_match.group(1).replace(",", ""))
+
+    # --- Description ---
+    # MP renders route descriptions inside a Froala-editor div
+    desc_div = soup.select_one("div.fr-view")
+    if desc_div:
+        description = desc_div.get_text(separator="\n", strip=True)
+        if description:
+            result["description"] = description
 
     # --- Parent area (breadcrumb) ---
     breadcrumb_div = soup.select_one("div.mb-half.small.text-warm")
